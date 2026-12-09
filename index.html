@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b3b">
+<title>3D English Grammar Academy</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b3b;color:white;
+ font-family:Arial,sans-serif;overflow-x:hidden
+}
+header{
+ background:#172750;padding:15px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:10px
+}
+h1{font-size:21px;margin:0;color:#ffe66d}
+h2{font-size:20px}
+h3{margin:8px 0}
+button,select{
+ border:0;border-radius:12px;padding:12px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+ min-height:44px
+}
+button{background:#ffd447;color:#172044}
+button:active{transform:scale(.97)}
+button.secondary{background:#344b79;color:white}
+button.green{background:#43d99a;color:#102a29}
+button.red{background:#ff7676;color:#351414}
+button:disabled{opacity:.45;cursor:not-allowed}
+#stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#263b68;padding:9px 12px;border-radius:12px}
+nav{
+ display:flex;gap:8px;flex-wrap:wrap;padding:12px;
+ background:#1a2c54
+}
+nav button{flex:1;min-width:100px}
+main{padding:15px;max-width:1200px;margin:auto}
+.panel{
+ background:#1a2b50;padding:16px;border-radius:17px;
+ margin-bottom:15px
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:12px
+}
+.card{
+ background:#293f70;border-radius:15px;padding:15px;
+ text-align:center;min-height:105px
+}
+.card .emoji{font-size:38px;display:block;margin-bottom:8px}
+.card button{margin-top:8px;width:100%}
+#scene{
+ width:100%;height:340px;border-radius:16px;
+ background:linear-gradient(#8bd7ff,#d7f2ff);
+ overflow:hidden;position:relative
+}
+#scene canvas{display:block;width:100%;height:100%}
+#sceneLabel{
+ position:absolute;top:10px;left:10px;
+ background:#172750dd;padding:9px;border-radius:9px;
+ pointer-events:none
+}
+#info{
+ background:#263e70;padding:14px;border-radius:12px;
+ margin-top:12px;min-height:55px
+}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.option{
+ display:block;width:100%;margin:8px 0;
+ background:#344c7b;color:white;text-align:left;
+ border:2px solid transparent
+}
+.option.correct{background:#167d58;border-color:#43e9a2}
+.option.wrong{background:#963e53;border-color:#ff9999}
+#feedback{padding:12px;border-radius:10px;margin-top:10px}
+.progress{height:13px;background:#40547c;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#42dfa2;width:0%;transition:.3s}
+.word{
+ display:inline-block;margin:5px;padding:12px;
+ background:#415b91;border-radius:10px;cursor:pointer
+}
+.word.selected{background:#f5c940;color:#222}
+.hidden{display:none!important}
+footer{text-align:center;padding:20px;color:#aebee0}
+small{color:#bdc9e7}
+input,select{
+ max-width:100%;background:#293f70;color:white;
+ border:1px solid #637ca8
+}
+input{padding:12px;border-radius:10px}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>🌟 3D Grammar Academy</h1>
+ <div id="stats">
+  <div class="stat">⭐ XP: <b id="xp">0</b></div>
+  <div class="stat">🏆 Level: <b id="level">1</b></div>
+  <div class="stat">🎖️ Stars: <b id="stars">0</b></div>
+ </div>
+</header>
+
+<nav>
+ <button onclick="showPage('home')">🏠 Home</button>
+ <button onclick="showPage('labs')">🧪 Labs</button>
+ <button onclick="showPage('quiz')">📝 Quiz</button>
+ <button onclick="showPage('sentences')">✏️ Sentences</button>
+ <button onclick="showPage('dashboard')">📊 Dashboard</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page">
+ <div class="panel">
+  <h2>Welcome to Grammar Academy!</h2>
+  <p>Explore words, discover grammar and become a Grammar Champion.</p>
+  <div id="scene"></div>
+  <div class="controls">
+   <button onclick="showPage('labs')">Explore Grammar Labs 🚀</button>
+   <button class="secondary" onclick="showPage('quiz')">Play Quiz</button>
+  </div>
+ </div>
+ <div class="grid">
+  <div class="card"><span class="emoji">🍎</span><h3>Nouns</h3><p>Naming words</p></div>
+  <div class="card"><span class="emoji">🏃</span><h3>Verbs</h3><p>Action words</p></div>
+  <div class="card"><span class="emoji">👧</span><h3>Pronouns</h3><p>Replacing names</p></div>
+  <div class="card"><span class="emoji">🌈</span><h3>Adjectives</h3><p>Describing words</p></div>
+ </div>
+</section>
+
+<!-- LABS -->
+<section id="labs" class="page hidden">
+ <div class="panel">
+  <h2>🧪 Interactive Grammar Laboratories</h2>
+  <p>Select a laboratory. Explore the 3D objects and learn.</p>
+  <div class="grid" id="labCards"></div>
+ </div>
+ <div class="panel">
+  <h2 id="labTitle">Explore a laboratory</h2>
+  <div id="sceneLabel">Touch or click an object</div>
+  <div id="labScene" style="height:320px;border-radius:15px;overflow:hidden;background:#9adfff"></div>
+  <div class="controls">
+   <button onclick="rotateObject(-1)">↶ Rotate left</button>
+   <button onclick="rotateObject(1)">Rotate right ↷</button>
+   <button onclick="zoomObject(1)">Zoom in +</button>
+   <button onclick="zoomObject(-1)">Zoom out −</button>
+   <button class="secondary" onclick="speak(currentExplanation)">🔊 Listen</button>
+  </div>
+  <div id="info">Choose a grammar laboratory to begin.</div>
+  <div id="labActivities" class="grid" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="page hidden">
+ <div class="panel">
+  <h2>📝 Grammar Quiz Challenge</h2>
+  <label for="quizTopic">Choose topic</label>
+  <select id="quizTopic">
+   <option value="all">Mixed Grammar</option>
+   <option value="nouns">Nouns</option>
+   <option value="verbs">Verbs</option>
+   <option value="pronouns">Pronouns</option>
+   <option value="adjectives">Adjectives</option>
+  </select>
+  <br><br>
+  <label for="quizDifficulty">Choose difficulty</label>
+  <select id="quizDifficulty">
+   <option value="0">Beginner</option>
+   <option value="1">Easy</option>
+   <option value="2">Intermediate</option>
+   <option value="3">Advanced</option>
+   <option value="4">Master Challenge</option>
+  </select>
+  <br><br>
+  <button onclick="startQuiz()">Start Quiz 🚀</button>
+ </div>
+ <div id="quizBox" class="panel hidden">
+  <div class="progress"><div id="quizProgress"></div></div>
+  <p id="quizCount"></p>
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+  <button id="nextQuestion" class="hidden" onclick="nextQuiz()">Next Question ➜</button>
+ </div>
+</section>
+
+<!-- SENTENCES -->
+<section id="sentences" class="page hidden">
+ <div class="panel">
+  <h2>✏️ Sentence Building Laboratory</h2>
+  <p>Choose words to build a correct sentence.</p>
+  <div id="sentenceWords"></div>
+  <h3>Your sentence:</h3>
+  <div id="sentenceResult" class="card">Choose words below.</div>
+  <div class="controls">
+   <button onclick="checkSentence()">Check sentence</button>
+   <button class="secondary" onclick="clearSentence()">Clear</button>
+   <button class="green" onclick="speakSentence()">🔊 Listen</button>
+  </div>
+  <div id="sentenceFeedback"></div>
+ </div>
+ <div class="panel">
+  <h3>Sentence examples</h3>
+  <p>The big dog runs.</p>
+  <p>She reads a book.</p>
+  <p>We play together.</p>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page hidden">
+ <div class="panel">
+  <h2>📊 My Learning Dashboard</h2>
+  <div class="grid">
+   <div class="card">⭐ XP<h2 id="dXP">0</h2></div>
+   <div class="card">🏆 Level<h2 id="dLevel">1</h2></div>
+   <div class="card">🎖️ Stars<h2 id="dStars">0</h2></div>
+   <div class="card">📝 Correct answers<h2 id="dCorrect">0</h2></div>
+  </div>
+  <h3>Learning progress</h3>
+  <div id="topicProgress"></div>
+  <h3>Achievements</h3>
+  <div id="achievements"></div>
+  <div class="controls">
+   <button onclick="showPage('quiz')">Continue learning</button>
+   <button class="red" onclick="resetGame()">Reset progress</button>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+3D English Grammar Academy · Learn · Explore · Play · Grow 🌟
+</footer>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+/* ============================
+   GAME DATA AND SAVED PROGRESS
+============================ */
+
+const defaultData={
+ xp:0,stars:0,correct:0,completed:0,
+ topics:{nouns:0,verbs:0,pronouns:0,adjectives:0},
+ achievements:[]
+};
+
+let data;
+try{
+ data={...defaultData,...JSON.parse(localStorage.getItem("grammarAcademy"))};
+ data.topics={...defaultData.topics,...data.topics};
+ data.achievements=data.achievements||[];
+}catch(e){data=structuredClone(defaultData)}
+
+function save(){
+ localStorage.setItem("grammarAcademy",JSON.stringify(data));
+ updateDashboard();
+}
+
+function currentLevel(){
+ return Math.min(5,1+Math.floor(data.xp/100));
+}
+
+function award(points,topic){
+ data.xp+=points;
+ data.stars+=1;
+ if(topic)data.topics[topic]=Math.min(100,data.topics[topic]+5);
+ data.correct++;
+ checkAchievements();
+ save();
+}
+
+function checkAchievements(){
+ const tests=[
+  ["First Steps",data.correct>=1],
+  ["Word Explorer",data.xp>=100],
+  ["Grammar Star",data.xp>=300],
+  ["Grammar Champion",data.xp>=600],
+  ["Quiz Master",data.correct>=30]
+ ];
+ tests.forEach(([name,ok])=>{
+  if(ok&&!data.achievements.includes(name))
+   data.achievements.push(name);
+ });
+}
+
+function updateDashboard(){
+ document.getElementById("xp").textContent=data.xp;
+ document.getElementById("level").textContent=currentLevel();
+ document.getElementById("stars").textContent=data.stars;
+ document.getElementById("dXP").textContent=data.xp;
+ document.getElementById("dLevel").textContent=currentLevel();
+ document.getElementById("dStars").textContent=data.stars;
+ document.getElementById("dCorrect").textContent=data.correct;
+
+ document.getElementById("topicProgress").innerHTML=
+ Object.entries(data.topics).map(([k,v])=>`
+ <p><b>${cap(k)}</b> — ${v}%</p>
+ <div class="progress"><div style="width:${v}%"></div></div>
+ `).join("");
+
+ document.getElementById("achievements").innerHTML=
+ data.achievements.length?
+ data.achievements.map(x=>`<span class="word">🏅 ${x}</span>`).join(""):
+ "Complete lessons and quizzes to earn badges.";
+}
+
+/* ============================
+   NAVIGATION
+============================ */
+
+window.showPage=function(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="dashboard")updateDashboard();
+ if(id==="labs"&&!labRenderer)createLabScene();
+ if(id==="home"&&!homeRenderer)createHomeScene();
+};
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+/* ============================
+   VOICE AND AUDIO
+============================ */
+
+let currentExplanation="Welcome to Grammar Academy!";
+let speechRate=1;
+
+window.speak=function(text){
+ if(!("speechSynthesis" in window)){
+  alert("Speech is not supported in this browser.");
+  return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(String(text||""));
+ msg.rate=speechRate;
+ msg.lang="en-US";
+ speechSynthesis.speak(msg);
+};
+
+function teacher(text){
+ currentExplanation=text;
+ document.getElementById("info").textContent="👩‍🏫 Teacher: "+text;
+ speak(text);
+}
+
+function voiceCommand(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){
+  alert("Voice recognition is unavailable. Use the buttons instead.");
+  return;
+ }
+ const rec=new Recognition();
+ rec.lang="en-US";
+ rec.onresult=e=>{
+  const words=e.results[0][0].transcript.toLowerCase();
+  if(words.includes("noun"))openLab("nouns");
+  else if(words.includes("verb"))openLab("verbs");
+  else if(words.includes("pronoun"))openLab("pronouns");
+  else if(words.includes("adjective"))openLab("adjectives");
+  else if(words.includes("quiz"))showPage("quiz");
+  else if(words.includes("repeat"))speak(currentExplanation);
+  else if(words.includes("slow")){speechRate=.7;speak(currentExplanation)}
+  else speak("Try saying open nouns, show me verbs, explain pronouns or start quiz.");
+ };
+ rec.start();
+}
+
+const voiceBtn=document.createElement("button");
+voiceBtn.textContent="🎤 Voice Teacher";
+voiceBtn.className="secondary";
+voiceBtn.onclick=voiceCommand;
+document.querySelector("nav").appendChild(voiceBtn);
+
+/* ============================
+   GRAMMAR LAB DATA
+============================ */
+
+const labs={
+ nouns:{
+  title:"Nouns Laboratory",
+  objects:[
+   ["🍎","Apple","A noun names a thing."],
+   ["🐶","Dog","Dog is an animal noun."],
+   ["👧","Girl","Girl names a person."],
+   ["🏫","School","School names a place."],
+   ["⚽","Ball","Ball is a thing."],
+   ["📚","Book","Book is a thing."],
+   ["🐱","Cat","Cat is an animal."],
+   ["🥭","Mango","Mango is a fruit and a noun."],
+   ["👨","Teacher","Teacher names a person."],
+   ["🏠","House","House names a place."]
+  ]
+ },
+ verbs:{
+  title:"Verbs Laboratory",
+  objects:[
+   ["🏃","Running","Run is an action word."],
+   ["🚶","Walking","Walk is an action word."],
+   ["🦘","Jumping","Jump is an action word."],
+   ["📖","Reading","Read is an action word."],
+   ["✍️","Writing","Write is an action word."],
+   ["💃","Dancing","Dance is an action word."],
+   ["🎤","Singing","Sing is an action word."],
+   ["🍽️","Eating","Eat is an action word."],
+   ["😴","Sleeping","Sleep is an action word."],
+   ["👏","Clapping","Clap is an action word."]
+  ]
+ },
+ pronouns:{
+  title:"Pronouns Laboratory",
+  objects:[
+   ["🙋","I","I refers to the person speaking."],
+   ["👉","You","You refers to the person being spoken to."],
+   ["👦","He","He can replace a boy's name."],
+   ["👧","She","She can replace a girl's name."],
+   ["🐶","It","It can refer to an animal or thing."],
+   ["👫","We","We refers to the speaker and others."],
+   ["👨‍👩‍👧","They","They refers to two or more people or things."]
+  ]
+ },
+ adjectives:{
+  title:"Adjectives Laboratory",
+  objects:[
+   ["🐘","Big","Big describes something large."],
+   ["🐭","Small","Small describes something little."],
+   ["🗼","Tall","Tall describes height."],
+   ["📏","Long","Long describes length."],
+   ["🐢","Slow","Slow describes speed."],
+   ["🚀","Fast","Fast describes speed."],
+   ["😊","Happy","Happy describes a feeling."],
+   ["😢","Sad","Sad describes a feeling."],
+   ["🧼","Clean","Clean describes something not dirty."],
+   ["🌈","Colourful","Colourful describes appearance."]
+  ]
+ }
+};
+
+/* ============================
+   THREE.JS SCENE ENGINE
+============================ */
+
+function makeScene(container){
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color("#9bdcff");
+ scene.fog=new THREE.Fog("#9bdcff",12,30);
+
+ const camera=new THREE.PerspectiveCamera(
+  45,container.clientWidth/container.clientHeight,.1,100
+ );
+ camera.position.set(0,3,8);
+
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setSize(container.clientWidth,container.clientHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ container.innerHTML="";
+ container.appendChild(renderer.domElement);
+
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;
+ controls.maxDistance=13;
+ controls.minDistance=3;
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6480a0,2));
+ const light=new THREE.DirectionalLight(0xffffff,2);
+ light.position.set(4,8,5);
+ light.castShadow=true;
+ scene.add(light);
+
+ const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(30,30),
+  new THREE.MeshStandardMaterial({color:"#80c97b"})
+ );
+ floor.rotation.x=-Math.PI/2;
+ floor.position.y=-1;
+ floor.receiveShadow=true;
+ scene.add(floor);
+
+ const group=new THREE.Group();
+ scene.add(group);
+
+ const raycaster=new THREE.Raycaster();
+ const pointer=new THREE.Vector2();
+ let objects=[];
+
+ function animate(){
+  requestAnimationFrame(animate);
+  group.children.forEach((o,i)=>{
+   if(o.userData.float){
+    o.position.y=-.1+Math.sin(Date.now()*.0015+i)*.08;
+   }
+  });
+  controls.update();
+  renderer.render(scene,camera);
+ }
+ animate();
+
+ const resize=new ResizeObserver(()=>{
+  const w=container.clientWidth,h=container.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+ });
+ resize.observe(container);
+
+ function addEmoji(emoji,index,total,callback){
+  const canvas=document.createElement("canvas");
+  canvas.width=256;canvas.height=256;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.arc(128,128,112,0,Math.PI*2);ctx.fill();
+  ctx.font="145px Arial";ctx.textAlign="center";
+  ctx.textBaseline="middle";ctx.fillText(emoji,128,133);
+
+  const texture=new THREE.CanvasTexture(canvas);
+  const material=new THREE.MeshBasicMaterial({
+   map:texture,transparent:true,side:THREE.DoubleSide
+  });
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),material);
+  mesh.position.set((index-(total-1)/2)*2.2,.3,0);
+  mesh.userData={float:true,callback};
+  group.add(mesh);
+  objects.push(mesh);
+  return mesh;
+ }
+
+ function clickHandler(e){
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(objects);
+  if(hits.length)hits[0].object.userData.callback?.();
+ }
+ renderer.domElement.addEventListener("pointerdown",clickHandler);
+
+ return{
+  scene,camera,controls,group,renderer,objects,addEmoji,
+  dispose(){
+   resize.disconnect();
+   renderer.dispose();
+  }
+ };
+}
+
+let labRenderer=null,homeRenderer=null;
+let activeObjects=[];
+
+function createLabScene(){
+ if(labRenderer)return;
+ labRenderer=makeScene(document.getElementById("labScene"));
+}
+
+function createHomeScene(){
+ if(homeRenderer)return;
+ homeRenderer=makeScene(document.getElementById("scene"));
+ homeRenderer.addEmoji("📚",0,3,()=>teacher("Welcome to the Grammar Academy!"));
+ homeRenderer.addEmoji("🍎",1,3,()=>openLab("nouns"));
+ homeRenderer.addEmoji("🌈",2,3,()=>openLab("adjectives"));
+}
+
+window.rotateObject=function(direction){
+ if(labRenderer)labRenderer.group.rotation.y+=direction*.4;
+};
+window.zoomObject=function(direction){
+ if(labRenderer){
+  labRenderer.camera.position.multiplyScalar(direction>0?.85:1.15);
+  labRenderer.camera.position.clampLength(3,13);
+ }
+};
+
+/* ============================
+   LAB INTERACTION
+============================ */
+
+const labCards=document.getElementById("labCards");
+
+Object.keys(labs).forEach(key=>{
+ const b=document.createElement("button");
+ b.className="card";
+ b.innerHTML={
+  nouns:"🍎 Nouns",verbs:"🏃 Verbs",
+  pronouns:"👧 Pronouns",adjectives:"🌈 Adjectives"
+ }[key];
+ b.onclick=()=>openLab(key);
+ labCards.appendChild(b);
+});
+
+window.openLab=function(key){
+ showPage("labs");
+ createLabScene();
+ const lab=labs[key];
+ document.getElementById("labTitle").textContent=lab.title;
+ document.getElementById("labActivities").innerHTML="";
+ labRenderer.group.clear();
+ labRenderer.objects.length=0;
+ activeObjects=lab.objects;
+ document.getElementById("sceneLabel").textContent="Touch an object to learn";
+
+ lab.objects.forEach((obj,i)=>{
+  labRenderer.addEmoji(obj[0],i,lab.objects.length,()=>selectLabObject(obj,key));
+  const b=document.createElement("button");
+  b.className="card";
+  b.innerHTML=`<span class="emoji">${obj[0]}</span>${obj[1]}`;
+  b.onclick=()=>selectLabObject(obj,key);
+  document.getElementById("labActivities").appendChild(b);
+ });
+ teacher("Welcome to the "+lab.title+". Touch an object to discover its meaning.");
+};
+
+function selectLabObject(obj,key){
+ const explanation=obj[2];
+ document.getElementById("sceneLabel").textContent=obj[1];
+ document.getElementById("info").innerHTML=
+ `<h3>${obj[0]} ${obj[1]}</h3><p>${explanation}</p>`;
+ currentExplanation=explanation;
+ speak(explanation);
+ award(2,key);
+}
+
+/* ============================
+   QUESTION BANK GENERATOR
+   4 topics x 5 stages x 20
+============================ */
+
+const banks={
+ nouns:[
+  ["What is a noun?","Naming word","Action word","Describing word","Naming word"],
+  ["Which word names a thing?","Apple","Run","Happy","Apple"],
+  ["Which is an animal?","Dog","Jump","Blue","Dog"],
+  ["Which names a place?","School","Eat","Small","School"],
+  ["Which names a person?","Teacher","Quickly","Sleep","Teacher"],
+  ["Find the noun.","Book","Running","Beautiful","Book"],
+  ["Which is a fruit?","Mango","Sing","Tall","Mango"],
+  ["Which is a school object?","Pencil","Dance","Fast","Pencil"],
+  ["Which word names an animal?","Cat","Read","Soft","Cat"],
+  ["Which word names a person?","Doctor","Jump","Slow","Doctor"],
+  ["Which word names a place?","Market","Happy","Write","Market"],
+  ["Choose a thing.","Chair","Walk","Sad","Chair"],
+  ["Which is a noun?","Table","Eating","Quick","Table"],
+  ["Which is a proper name?","Nigeria","Run","Big","Nigeria"],
+  ["Which is a plural noun?","Books","Book","Read","Books"],
+  ["What is one apple called?","Apple","Apples","Eating","Apple"],
+  ["Which word is a noun in 'The boy runs'?","Boy","Runs","The","Boy"],
+  ["Which word names a toy?","Doll","Sleep","Slow","Doll"],
+  ["Which is a vegetable?","Carrot","Jump","Blue","Carrot"],
+  ["Which is a common noun?","City","Monday","Nigeria","City"]
+ ],
+ verbs:[
+  ["What is a verb?","Action word","Naming word","Describing word","Action word"],
+  ["Which word shows action?","Run","Apple","Blue","Run"],
+  ["What is the action of a jumping child?","Jump","Book","Small","Jump"],
+  ["Which word means to read?","Read","Chair","Tall","Read"],
+  ["Which is an action?","Dance","Dog","Happy","Dance"],
+  ["Choose the action word.","Sing","Mango","Short","Sing"],
+  ["Which word shows eating?","Eat","Ball","Green","Eat"],
+  ["Which word shows sleeping?","Sleep","Pencil","Big","Sleep"],
+  ["Which is an action?","Walk","House","Soft","Walk"],
+  ["Which word shows writing?","Write","Cat","Long","Write"],
+  ["What does a swimmer do?","Swim","Book","Tall","Swim"],
+  ["Which is a verb?","Clap","Apple","Red","Clap"],
+  ["Which word shows playing?","Play","School","Heavy","Play"],
+  ["Find the verb in 'Birds fly'.","Fly","Birds","The","Fly"],
+  ["Find the verb in 'She sings'.","Sings","She","Girl","Sings"],
+  ["Choose a verb.","Cook","House","Beautiful","Cook"],
+  ["Which is an action word?","Laugh","Chair","Cold","Laugh"],
+  ["What do you do with a book?","Read","Jump","Sleep","Read"],
+  ["Which word shows movement?","Walk","Table","Blue","Walk"],
+  ["Which word completes 'They ___ football'?","Play","Happy","Ball","Play"]
+ ],
+ pronouns:[
+  ["What is a pronoun?","A word that replaces a noun","An action","A colour","A word that replaces a noun"],
+  ["Which pronoun can replace John?","He","She","It","He"],
+  ["Which pronoun can replace Mary?","She","He","We","She"],
+  ["Which pronoun can replace a ball?","It","He","I","It"],
+  ["Which pronoun means the speaker?","I","They","She","I"],
+  ["Which word addresses someone?","You","He","It","You"],
+  ["Which pronoun means me and my friends?","We","It","He","We"],
+  ["Which pronoun means many people?","They","I","She","They"],
+  ["Mary is kind. ___ is kind.","She","He","It","She"],
+  ["John is happy. ___ is happy.","He","She","We","He"],
+  ["The cat is small. ___ is small.","It","He","I","It"],
+  ["Tom and Ben play. ___ play.","They","She","It","They"],
+  ["My friends and I read. ___ read.","We","He","It","We"],
+  ["I am speaking about myself. Use:","I","You","They","I"],
+  ["I am talking to you. Use:","You","He","It","You"],
+  ["Which is a pronoun?","She","Apple","Jump","She"],
+  ["Choose a pronoun.","They","Table","Blue","They"],
+  ["The girls sing. ___ sing.","They","It","He","They"],
+  ["My name is Ada. ___ am happy.","I","He","They","I"],
+  ["Which word replaces a name?","We","Book","Run","We"]
+ ],
+ adjectives:[
+  ["What is an adjective?","Describing word","Naming word","Action word","Describing word"],
+  ["Which word describes a big elephant?","Big","Run","Book","Big"],
+  ["Which word means little?","Small","Tall","Fast","Small"],
+  ["Which describes a tall tree?","Tall","Eat","Cat","Tall"],
+  ["Which describes speed?","Fast","Apple","Chair","Fast"],
+  ["Which describes a happy child?","Happy","Jump","Book","Happy"],
+  ["Which describes colour?","Red","Run","Sleep","Red"],
+  ["Which describes length?","Long","Eat","Dog","Long"],
+  ["Which word means not dirty?","Clean","Slow","Small","Clean"],
+  ["Which describes a sad face?","Sad","Read","Pencil","Sad"],
+  ["Which word describes a slow turtle?","Slow","Big","Sing","Slow"],
+  ["Choose a describing word.","Beautiful","Walk","School","Beautiful"],
+  ["Which describes a cold drink?","Cold","Jump","Ball","Cold"],
+  ["Which describes something heavy?","Heavy","Read","Cat","Heavy"],
+  ["Which describes a soft pillow?","Soft","Run","Apple","Soft"],
+  ["Find the adjective in 'The big dog runs'.","Big","Dog","Runs","Big"],
+  ["Find the adjective in 'A red ball'.","Red","Ball","A","Red"],
+  ["Which describes an empty box?","Empty","Full","Eat","Empty"],
+  ["Which describes a new toy?","New","Old","Jump","New"],
+  ["Which word describes size?","Small","Read","Boy","Small"]
+ ]
+};
+
+const stages=["Beginner","Easy","Intermediate","Advanced","Master Challenge"];
+let quizQuestions=[],quizIndex=0,quizScore=0,answered=false;
+
+function generateBank(topic,stage){
+ const source=banks[topic];
+ const output=[];
+ for(let i=0;i<20;i++){
+  const base=source[(i+stage*3)%source.length];
+  let q=[...base];
+  if(stage>=2){
+   q[0]=[
+    q[0],
+    "Choose the correct answer: "+q[0],
+    "Think carefully: "+q[0],
+    "Grammar challenge: "+q[0],
+    "Can you solve this? "+q[0]
+   ][stage-1];
+  }
+  output.push({
+   topic,stage,question:q[0],
+   choices:q.slice(1,4),
+   answer:q[4],
+   explanation:`${q[4]} is correct. ${topic} are important parts of English grammar.`
+  });
+ }
+ return output;
+}
+
+function shuffle(a){
+ return [...a].sort(()=>Math.random()-.5);
+}
+
+window.startQuiz=function(){
+ const topic=document.getElementById("quizTopic").value;
+ const stage=Number(document.getElementById("quizDifficulty").value);
+ if(stage+1>currentLevel()){
+  alert("Earn more XP to unlock this level. Complete lessons and quizzes first.");
+  return;
+ }
+ const topics=topic==="all"?Object.keys(banks):[topic];
+ quizQuestions=shuffle(topics.flatMap(t=>generateBank(t,stage))).slice(0,10);
+ quizIndex=0;quizScore=0;
+ document.getElementById("quizBox").classList.remove("hidden");
+ showQuestion();
+};
+
+function showQuestion(){
+ answered=false;
+ const q=quizQuestions[quizIndex];
+ document.getElementById("quizCount").textContent=
+ `Stage: ${stages[q.stage]} · Question ${quizIndex+1} of ${quizQuestions.length}`;
+ document.getElementById("quizProgress").style.width=
+ `${quizIndex/quizQuestions.length*100}%`;
+ document.getElementById("question").textContent=q.question;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextQuestion").classList.add("hidden");
+ const choices=shuffle(q.choices);
+ const container=document.getElementById("answers");
+ container.innerHTML="";
+ choices.forEach(choice=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=choice;
+  b.onclick=()=>answerQuestion(choice,b);
+  container.appendChild(b);
+ });
+}
+
+function answerQuestion(choice,button){
+ if(answered)return;
+ answered=true;
+ const q=quizQuestions[quizIndex];
+ const correct=choice===q.answer;
+ document.querySelectorAll(".option").forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===q.answer)b.classList.add("correct");
+ });
+ if(correct){
+  quizScore++;
+  award(10,q.topic);
+  document.getElementById("feedback").innerHTML=
+  "🌟 Excellent! "+q.explanation;
+ }else{
+  button.classList.add("wrong");
+  document.getElementById("feedback").innerHTML=
+  "Good try! The correct answer is <b>"+q.answer+
+  "</b>. "+q.explanation;
+ }
+ document.getElementById("nextQuestion").classList.remove("hidden");
+}
+
+window.nextQuiz=function(){
+ quizIndex++;
+ if(quizIndex>=quizQuestions.length){
+  finishQuiz();return;
+ }
+ showQuestion();
+};
+
+function finishQuiz(){
+ const percent=Math.round(quizScore/quizQuestions.length*100);
+ data.completed++;
+ if(percent>=70)award(20);
+ save();
+ document.getElementById("quizProgress").style.width="100%";
+ document.getElementById("question").textContent="🏆 Quiz completed!";
+ document.getElementById("answers").innerHTML=
+ `<h2>${quizScore} / ${quizQuestions.length}</h2>
+ <h3>Score: ${percent}%</h3>
+ <p>${percent>=70?"Great work! You passed this challenge!":"Good effort! Review the lesson and try again."}</p>`;
+ document.getElementById("feedback").textContent=
+ "You earned XP for correct answers. Keep learning!";
+ document.getElementById("nextQuestion").classList.add("hidden");
+}
+
+/* ============================
+   SENTENCE BUILDER
+============================ */
+
+const wordSets=[
+ ["The","big","dog","runs","."],
+ ["She","reads","a","book","."],
+ ["We","play","together","."],
+ ["The","small","cat","jumps","."],
+ ["He","eats","a","mango","."],
+ ["They","sing","a","song","."]
+];
+let sentence=[];
+let correctSentences=wordSets.map(x=>x.join(" "));
+
+function loadSentence(){
+ const set=wordSets[Math.floor(Math.random()*wordSets.length)];
+ sentence=[];
+ const container=document.getElementById("sentenceWords");
+ container.innerHTML="";
+ shuffle(set).forEach(word=>{
+  const b=document.createElement("button");
+  b.className="word";
+  b.textContent=word;
+  b.onclick=()=>{
+   if(b.disabled)return;
+   b.disabled=true;
+   sentence.push(word);
+   updateSentence();
+  };
+  container.appendChild(b);
+ });
+ updateSentence();
+}
+function updateSentence(){
+ document.getElementById("sentenceResult").textContent=sentence.join(" ")||"Choose words below.";
+}
+window.checkSentence=function(){
+ const result=sentence.join(" ");
+ const correct=correctSentences.includes(result);
+ document.getElementById("sentenceFeedback").textContent=
+ correct?"🌟 Excellent! You built a correct sentence!":"Try again. Check the order of your words.";
+ if(correct)award(15);
+};
+window.clearSentence=function(){loadSentence();document.getElementById("sentenceFeedback").textContent=""};
+window.speakSentence=function(){speak(sentence.join(" ")||"Choose words to make a sentence.")};
+
+/* ============================
+   RESET AND STARTUP
+============================ */
+
+window.resetGame=function(){
+ if(!confirm("Reset all saved Grammar Academy progress?"))return;
+ data=structuredClone(defaultData);
+ save();
+ alert("Your progress has been reset.");
+};
+
+document.getElementById("sentenceWords").addEventListener("click",()=>{});
+loadSentence();
+updateDashboard();
+createHomeScene();
+
+</script>
+</body>
+</html>
